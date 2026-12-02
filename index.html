@@ -18,6 +18,42 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ricardo Andrade — Fluig BPM e integração com ERP TOTVS">
 <meta name="twitter:image" content="https://rca0261negocios.github.io/portfolio/media/og-card.png">
+<!-- Google Analytics 4: trocar GA_ID pelo ID de medição (G-XXXXXXXXXX) da propriedade -->
+<script>
+(function(){
+  var GA_ID='G-S0VG342EBM';
+  var on=/^G-[A-Z0-9]{6,}$/.test(GA_ID)&&GA_ID!=='G-XXXXXXXXXX';
+  /* ?notrack=1 desliga a medição neste navegador (para não contar as próprias visitas); ?notrack=0 religa */
+  try{
+    var m=location.search.match(/[?&]notrack=([01])/);
+    if(m){m[1]==='1'?localStorage.setItem('ga_off','1'):localStorage.removeItem('ga_off')}
+    if(localStorage.getItem('ga_off')==='1')on=false;
+  }catch(e){}
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments)}
+  window.trk=function(n,p){if(on)gtag('event',n,p||{})};
+  if(on){
+    gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+    gtag('js',new Date());
+    gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+    var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;
+    document.head.appendChild(g);
+  }
+  /* cliques de contato (WhatsApp, e-mail, LinkedIn), inclusive nos links criados depois pelo diagnóstico */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+    var h=a.getAttribute('href')||'',canal=/wa\.me|whatsapp/i.test(h)?'whatsapp':/^mailto:/i.test(h)?'email':/linkedin\.com/i.test(h)?'linkedin':'';
+    if(!canal)return;
+    var sec=a.closest('section[id],header,footer'),loc=sec?(sec.id||sec.tagName.toLowerCase()):'pagina';
+    trk('contato_click',{canal:canal,local:loc,link_id:a.id||''});
+  },true);
+  /* diagnóstico: início (primeira resposta) */
+  var started=false;
+  document.addEventListener('change',function(e){
+    if(!started&&e.target.closest&&e.target.closest('#diag')){started=true;trk('diagnostico_iniciado')}
+  },true);
+})();
+</script>
 <style>
 /* Layout: palco preto com órbita de partículas no topo; seções sobre o roxo "void"; cartões de papel branco para os trabalhos.
    Sistema: Vesper (fundo #170a2b, sinal #6cf3a3, General Sans + Mulish, bordas hairline, cantos retos). */
@@ -1009,7 +1045,7 @@ footer::after{content:"ANDRADE";content:"ANDRADE"/"";display:block;text-align:ce
         <div><p>Tecnologias</p><ul><li>TOTVS Fluig</li><li>REST e SOAP</li><li>SQL Server</li><li>n8n</li><li>API do Claude</li></ul></div>
       </nav>
     </div>
-    <p class="legal">&copy; 2026 Ricardo Andrade. Os projetos de clientes são confidenciais e aparecem sem identificação.</p>
+    <p class="legal">&copy; 2026 Ricardo Andrade. Os projetos de clientes são confidenciais e aparecem sem identificação. Esta página usa o Google Analytics para medir visitas, sem fins de publicidade.</p>
   </div>
 </footer>
 
@@ -1205,6 +1241,7 @@ footer::after{content:"ANDRADE";content:"ANDRADE"/"";display:block;text-align:ce
   back.addEventListener('click',function(){if(cur>0){userMoved=true;cur--;renderQ()}});
 
   function renderResult(){
+    if(window.trk)trk('diagnostico_concluido');
     var gs=G.map(function(){return{p:0,m:0}}),tp=0,tm=0;
     Q.forEach(function(q,k){var r=OPT[ans[k]][1];gs[q.g].p+=r;gs[q.g].m+=2;tp+=r;tm+=2});
     var ov=lvl(tp,tm);
